@@ -1,0 +1,8 @@
+CREATE DATABASE IF NOT EXISTS claimdesk;
+USE claimdesk;
+CREATE TABLE users(id INT AUTO_INCREMENT PRIMARY KEY, full_name VARCHAR(100), student_id VARCHAR(30), phone VARCHAR(20), email VARCHAR(120) UNIQUE, password_hash VARCHAR(255), role ENUM('student','admin') DEFAULT 'student', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE categories(id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(60));
+INSERT INTO categories(name) VALUES('Phones and electronics'),('Wallets and cards'),('ID cards'),('Bags'),('Keys'),('Books and stationery'),('Clothing'),('Other');
+CREATE TABLE items(id INT AUTO_INCREMENT PRIMARY KEY, user_id INT, type ENUM('lost','found'), title VARCHAR(120), description TEXT, category_id INT, location VARCHAR(120), event_date DATE, photo VARCHAR(80), verify_question VARCHAR(200), verify_answer VARCHAR(200), status ENUM('pending','approved','claimed','returned','rejected') DEFAULT 'pending', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id), FOREIGN KEY(category_id) REFERENCES categories(id));
+CREATE TABLE claims(id INT AUTO_INCREMENT PRIMARY KEY, item_id INT, claimant_id INT, answer VARCHAR(200), message VARCHAR(300), status ENUM('pending','approved','rejected') DEFAULT 'pending', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(item_id) REFERENCES items(id), FOREIGN KEY(claimant_id) REFERENCES users(id));
+CREATE TABLE notifications(id INT AUTO_INCREMENT PRIMARY KEY, user_id INT, message VARCHAR(320), sms_status ENUM('sent','failed') , created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
